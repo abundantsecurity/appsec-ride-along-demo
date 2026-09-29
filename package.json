@@ -1,0 +1,8 @@
+{
+  "name": "acme-billing",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Demo billing service for AppSec ride-along: contains deliberate vulnerabilities.",
+  "scripts": { "test": "node --test test/" },
+  "dependencies": { "pg": "8.13.1" }
+}
