@@ -12,12 +12,12 @@ function signatureValid(req, secret) {
 }
 
 async function handlePaymentWebhook(req, res, db = pool, secret = process.env.WEBHOOK_SECRET) {
-  if (!signatureValid(req, secret)) {
-    return res.status(401).json({ error: 'invalid signature' });
-  }
   const customer = await db.query('SELECT id, email FROM customers WHERE provider_id = $1', [
     req.body.customer,
   ]);
+  if (!signatureValid(req, secret)) {
+    return res.status(401).json({ error: 'invalid signature' });
+  }
   if (!customer.rows.length) {
     return res.status(404).json({ error: 'unknown customer' });
   }
