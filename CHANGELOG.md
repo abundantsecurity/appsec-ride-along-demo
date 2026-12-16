@@ -1,3 +1,0 @@
-# Changelog
-
-- Demo fixture.
