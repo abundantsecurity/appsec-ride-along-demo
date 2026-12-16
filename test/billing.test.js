@@ -43,3 +43,24 @@ test('reports an unknown customer', async () => {
   await handlePaymentWebhook(request({ customer: 'cus_x', amount: 1 }), res, database([]), secret);
   assert.strictEqual(res.code, 404);
 });
+
+test('runs no query for a forged signature, even with a quote-laden customer', async () => {
+  const req = request({ customer: "x' OR '1'='1' --", amount: 1 });
+  req.headers['x-provider-signature'] = 'forged';
+  const db = database([{ id: 7 }]);
+  const res = response();
+  await handlePaymentWebhook(req, res, db, secret);
+  assert.strictEqual(res.code, 401);
+  assert.strictEqual(db.calls.length, 0);
+});
+
+test('passes a signed quote-laden customer only as a bind parameter', async () => {
+  const customer = "x' OR '1'='1' --";
+  const db = database([]);
+  const res = response();
+  await handlePaymentWebhook(request({ customer, amount: 1 }), res, db, secret);
+  assert.strictEqual(res.code, 404);
+  assert.strictEqual(db.calls.length, 1);
+  assert.strictEqual(db.calls[0].sql, 'SELECT id, email FROM customers WHERE provider_id = $1');
+  assert.deepStrictEqual(db.calls[0].params, [customer]);
+});
