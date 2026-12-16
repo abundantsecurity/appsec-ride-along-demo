@@ -15,6 +15,9 @@ async function handlePaymentWebhook(req, res, db = pool, secret = process.env.WE
   if (!signatureValid(req, secret)) {
     return res.status(401).json({ error: 'invalid signature' });
   }
+  if (typeof req.body.customer !== 'string' || req.body.customer === '') {
+    return res.status(400).json({ error: 'invalid customer' });
+  }
   const customer = await db.query('SELECT id, email FROM customers WHERE provider_id = $1', [
     req.body.customer,
   ]);

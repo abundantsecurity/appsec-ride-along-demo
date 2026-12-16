@@ -44,6 +44,17 @@ test('reports an unknown customer', async () => {
   assert.strictEqual(res.code, 404);
 });
 
+test('rejects a signed webhook whose customer is not a non-empty string', async () => {
+  for (const customer of [undefined, null, '', 42, { $ne: '' }, ['cus_1']]) {
+    const db = database([{ id: 7 }]);
+    const res = response();
+    await handlePaymentWebhook(request({ customer, amount: 1 }), res, db, secret);
+    assert.strictEqual(res.code, 400);
+    assert.deepStrictEqual(res.body, { error: 'invalid customer' });
+    assert.strictEqual(db.calls.length, 0);
+  }
+});
+
 test('runs no query for a forged signature, even with a quote-laden customer', async () => {
   const req = request({ customer: "x' OR '1'='1' --", amount: 1 });
   req.headers['x-provider-signature'] = 'forged';
